@@ -1,6 +1,7 @@
 // ============================================================
 //  drugs.js — หน้า "ข้อมูลยา" + เทียบกับยาที่ผู้ใช้แพ้
-//  ข้อมูลยาอยู่ที่ data/drugs.json (แก้เองได้ ไม่ต้องแก้โค้ด)
+//  ข้อมูลยาอยู่ที่ data/drugs.json — เพิ่ม/แก้ผ่านสตูดิโอในคอม (แท็บ 💊 ข้อมูลยา) ไม่ต้องแก้โค้ด
+//  ยาที่เภสัชกรยังไม่ตรวจ (checked ไม่ใช่ true) ยังแสดง แต่มีหมายเหตุกำกับ
 // ============================================================
 import { h, icon, pillSvg, keepWords } from './ui.js';
 
@@ -43,6 +44,8 @@ function clean(raw) {
       warn: list(d.warn),
       side: list(d.side),
       keys: list(d.keys),
+      checked: d.checked === true || !!str(d.checkedBy), // checkedBy = แบบเก่า (ชื่อผู้ตรวจ)
+      source: str(d.source),
     });
   });
   return { drugs, allergyHints: list(raw?.allergyHints) };
@@ -164,7 +167,8 @@ function renderList() {
         h('span', { class: 'tags' },
           allergic && h('span', { class: 'tag tag-bad' }, 'คุณแพ้ยานี้'),
           d.group && h('span', { class: 'tag' }, d.group),
-          scannable.has(norm(d.label)) && h('span', { class: 'tag tag-ai' }, 'AI สแกนได้'))),
+          scannable.has(norm(d.label)) && h('span', { class: 'tag tag-ai' }, 'AI สแกนได้'),
+          !d.checked && h('span', { class: 'tag tag-note' }, 'รอเภสัชกรตรวจ'))),
       icon('i-chevron', 'chev')));
   }) : [h('li', { class: 'empty' }, 'ไม่พบยาที่ค้นหา')]));
 
@@ -217,22 +221,23 @@ function renderDetail(key) {
     root.replaceChildren(hero, alert || '',
       h('section', { class: 'info-card' },
         h('h2', null, 'ยังไม่มีข้อมูลยานี้'),
-        h('p', null, 'ผู้ดูแลแอปเพิ่มข้อมูลได้ที่ไฟล์ data/drugs.json โดยตั้ง label ให้ตรงกับชื่อที่สอน AI')));
+        h('p', null, 'ผู้ดูแลแอปเพิ่มข้อมูลยาได้ที่สตูดิโอในคอม (แท็บ ข้อมูลยา)')));
     return;
   }
   root.replaceChildren(...[
     hero,
     alert,
+    !d.checked && h('p', { class: 'checked note', role: 'note' }, icon('i-warn'),
+      'หมายเหตุ: ข้อมูลยานี้ยังไม่ผ่านการตรวจจากเภสัชกร ใช้เป็นข้อมูลเบื้องต้นเท่านั้น'),
     section('ใช้สำหรับ', d.use),
     section('วิธีใช้ทั่วไป', d.how),
     section('ข้อควรระวัง', d.warn, { cls: 'warn', ic: 'i-warn' }),
     section('อาการไม่พึงประสงค์', d.side),
     section('ลักษณะเม็ดยา', d.looks),
     section('การเก็บรักษา', d.keep),
-    d.checkedBy
-      ? h('p', { class: 'checked ok' }, icon('i-check'),
-        `ตรวจข้อมูลโดย ${d.checkedBy}${d.source ? ` · แหล่งข้อมูล: ${d.source}` : ''}`)
-      : h('p', { class: 'checked' }, icon('i-warn'), 'ข้อมูลตัวอย่าง ยังไม่ได้ให้เภสัชกรตรวจ'),
+    d.checked && h('p', { class: 'checked ok' }, icon('i-check'),
+      `ตรวจข้อมูลโดยเภสัชกรแล้ว${d.source ? ` · แหล่งข้อมูล: ${d.source}` : ''}`),
+    !d.checked && d.source && h('p', { class: 'source' }, `แหล่งข้อมูล: ${d.source}`),
     h('p', { class: 'fine-print' }, 'ยาหน้าตาคล้ายกันอาจเป็นคนละตัว — ดูชื่อยาบนแผงหรือฉลากทุกครั้ง และถามเภสัชกรก่อนใช้'),
   ].filter(Boolean));
 }

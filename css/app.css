@@ -239,6 +239,7 @@ button.chip { cursor: pointer; }
 .tag-ai { background: #e4f4ea; color: var(--ok); }
 .tag-bad { background: var(--bad); color: #fff; }
 .tag-type { background: #f6ecd8; color: #7a5a2a; }
+.tag-note { background: var(--warn-bg); color: var(--warn-ink); font-weight: 600; }
 .chev { width: 20px; height: 20px; color: #bcaca4; }
 .more-labels { margin-top: 16px; padding: 12px 14px; border-radius: 16px; background: #fff; border: 1.5px dashed #e2d3b8; }
 .more-labels summary { cursor: pointer; font-weight: 700; color: var(--ink-2); }
@@ -272,6 +273,8 @@ button.chip { cursor: pointer; }
 .checked { display: flex; align-items: flex-start; gap: 8px; margin: 14px 0 0; padding: 10px 12px; border-radius: 14px; font-size: 14px; line-height: 1.5; background: var(--warn-bg); color: var(--warn-ink); }
 .checked.ok { background: #e7f5ec; color: var(--ok); }
 .checked svg { width: 18px; height: 18px; margin-top: 2px; }
+.checked.note { margin: 12px 0 0; }
+.source { margin: 12px 0 0; font-size: 13px; color: var(--ink-2); line-height: 1.5; }
 
 /* ---------------- ร้านยาใกล้ฉัน ---------------- */
 .map-card { position: relative; height: 320px; border-radius: 22px; overflow: hidden; background: var(--blue-card); box-shadow: 0 8px 22px rgba(74, 110, 150, .18); }
