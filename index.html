@@ -3,108 +3,326 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0f172a">
+  <meta name="theme-color" content="#4b0b0c">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="กล้องทายของ">
-  <title>กล้องทายของ</title>
+  <meta name="apple-mobile-web-app-title" content="PNAVY">
+  <meta name="description" content="สแกนยาเม็ดด้วย AI ข้อมูลยา ร้านยาใกล้ฉัน และบัตรประจำตัว">
+  <title>PNAVY</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-  <!-- ไอคอน (ใช้ซ้ำด้วย <use href="#i-…">) -->
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></symbol>
+  <!-- ไอคอนทั้งหมด (ใช้ซ้ำด้วย <use href="#…">) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <!-- โลโก้ PNAVY (ตัวอักษรเหลี่ยม วาดเป็นเส้น) -->
+    <symbol id="logo" viewBox="0 0 172 40">
+      <clipPath id="logo-clip"><rect width="172" height="40"/></clipPath>
+      <g clip-path="url(#logo-clip)" fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="round">
+        <path d="M4 44V4H20Q24 4 24 8V17Q24 21 20 21H4"/>
+        <path d="M37 44V4L59 36V-4"/>
+        <path d="M68 46L78 4H84L94 46"/>
+        <path d="M102 -6L111 36H117L126 -6"/>
+        <path d="M138 -4V17Q138 21 142 21H162M162 -4V32Q162 36 158 36H134"/>
+      </g>
+    </symbol>
+
+    <!-- ไอคอนแถบเมนูล่าง (ภาพสี) -->
+    <symbol id="t-card" viewBox="0 0 48 40">
+      <rect x="2" y="5" width="44" height="31" rx="3" fill="#a9bfd8"/>
+      <path d="M2 8a3 3 0 0 1 3-3h38a3 3 0 0 1 3 3v4H2z" fill="#5a1414"/>
+      <g fill="#dcb48b">
+        <path d="M7 8.1c.6-.9 2-.6 2 .5 0 .8-1.3 1.6-2 2.1-.7-.5-2-1.3-2-2.1 0-1.1 1.4-1.4 2-.5z"/>
+        <path d="M12.5 8.1c.6-.9 2-.6 2 .5 0 .8-1.3 1.6-2 2.1-.7-.5-2-1.3-2-2.1 0-1.1 1.4-1.4 2-.5z"/>
+        <path d="M18 8.1c.6-.9 2-.6 2 .5 0 .8-1.3 1.6-2 2.1-.7-.5-2-1.3-2-2.1 0-1.1 1.4-1.4 2-.5z"/>
+      </g>
+      <path d="M7 17.5h34M7 22.5h34M7 27.5h34M7 32.5h22" stroke="#7d99b7" stroke-width="1.4"/>
+    </symbol>
+    <symbol id="t-clock" viewBox="0 0 40 40">
+      <circle cx="9.5" cy="7.5" r="5.5" fill="#f6e7bb"/>
+      <circle cx="30.5" cy="7.5" r="5.5" fill="#f6e7bb"/>
+      <path d="M11 33l-2.8 4M29 33l2.8 4" stroke="#5a1414" stroke-width="3.6" stroke-linecap="round"/>
+      <circle cx="20" cy="21" r="14" fill="#a9bfd8" stroke="#211b1b" stroke-width="3"/>
+      <path d="M20 10.5v1.6M20 29.9v1.6M9.5 21h1.6M28.9 21h1.6" stroke="#f6e7bb" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M20 21v-8.2M20 21l6.2 2.6" stroke="#5a1414" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="20" cy="21" r="1.9" fill="#211b1b"/>
+    </symbol>
+    <symbol id="t-home" viewBox="0 0 48 44">
+      <rect x="31" y="6" width="5.5" height="11" fill="#5a1414"/>
+      <path d="M10 21.5 24 9.2l14 12.3V42H10z" fill="#5a1414"/>
+      <path d="M4.5 22.5 24 5l19.5 17.5" fill="none" stroke="#5a1414" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M18.5 42V32.5a5.5 5.5 0 0 1 11 0V42z" fill="#c8e2fb"/>
+    </symbol>
+    <symbol id="t-capsule" viewBox="0 0 48 40">
+      <g transform="rotate(-38 24 21)">
+        <rect x="8" y="15" width="32" height="12" rx="6" fill="#a9bfd8"/>
+        <path d="M24 15h-10a6 6 0 0 0 0 12h10z" fill="#f6e7bb"/>
+        <path d="M13 18.5h7" stroke="#fff" stroke-opacity=".7" stroke-width="1.8" stroke-linecap="round"/>
+      </g>
+      <g fill="#5a1414">
+        <path d="M40 5l.9 2.3 2.3.9-2.3.9L40 11.4l-.9-2.3-2.3-.9 2.3-.9z"/>
+        <path d="M8.5 11l.6 1.5 1.5.6-1.5.6-.6 1.5-.6-1.5-1.5-.6 1.5-.6z"/>
+        <path d="M35 31l.6 1.5 1.5.6-1.5.6-.6 1.5-.6-1.5-1.5-.6 1.5-.6z"/>
+      </g>
+    </symbol>
+    <symbol id="t-pin" viewBox="0 0 40 44">
+      <ellipse cx="20" cy="39.5" rx="12.5" ry="3.3" fill="none" stroke="#5a1414" stroke-width="2"/>
+      <path d="M20 2A13.5 13.5 0 0 0 6.5 15.5C6.5 25 20 39 20 39S33.5 25 33.5 15.5A13.5 13.5 0 0 0 20 2z" fill="#5a1414"/>
+      <circle cx="20" cy="15.5" r="5.4" fill="#fff5da"/>
+    </symbol>
+
+    <!-- ไอคอนเส้น (สีตามตัวหนังสือ) -->
+    <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="10" cy="10" r="6.6" stroke-width="2.8"/><path d="M15.2 15.2l5 5" stroke-width="3.6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.5h3.5l2 5-2.6 1.6a11 11 0 0 0 6 6l1.6-2.6 5 2V19a2 2 0 0 1-2 2A17 17 0 0 1 3 5.5a2 2 0 0 1 2-2z"/></symbol>
+    <symbol id="i-locate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/><path d="M12 1.5v3.5M12 19v3.5M1.5 12H5M19 12h3.5"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5M12 17.3v.2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
     <symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></symbol>
     <symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></symbol>
     <symbol id="i-flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/><path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5"/><circle cx="12" cy="12" r="3"/><path d="M18 22l-3-3 3-3"/><path d="M6 2l3 3-3 3"/></symbol>
+    <symbol id="i-teach" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M12 10v4M10 12h4"/></symbol>
   </svg>
 
-  <main id="app">
-    <!-- ===================== หน้าแรก ===================== -->
-    <section class="page page-home" data-page="home" hidden>
-      <header class="home-hero">
-        <img class="home-logo" src="icons/icon-192.png" alt="">
-        <h1>กล้องทายของ</h1>
-        <p class="muted">ส่องกล้องไปที่สิ่งของ แล้ว AI จะบอกว่าคืออะไร</p>
-      </header>
+  <div class="app" id="app">
+    <!-- หัวแอป: ลายกันสาด + ปุ่มเมนู + โลโก้ -->
+    <header class="appbar">
+      <button class="appbar-menu" id="btn-menu" type="button" aria-label="เปิดเมนู" aria-controls="drawer" aria-expanded="false"><span></span><span></span><span></span></button>
+      <a class="appbar-logo" href="#/" data-tab aria-label="PNAVY หน้าหลัก"><svg><use href="#logo"/></svg></a>
+    </header>
 
-      <div class="card">
-        <div class="model-status"><span class="dot" id="model-dot"></span><span id="model-status">กำลังโหลดโมเดล…</span></div>
-        <div class="chips" id="model-labels"></div>
-        <div class="model-foot">
-          <span class="muted small" id="model-source"></span>
+    <main class="content">
+      <!-- ===================== หน้าหลัก ===================== -->
+      <section class="page page-home" data-page="home" hidden>
+        <a class="scan-card" id="scan-card" href="#/scan">
+          <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+          <span class="scan-title">สแกนยา</span>
+          <span class="scan-sub">สแกนเพื่อช่วยแยกยาที่ระบบรู้จัก</span>
+        </a>
+        <div class="model-line">
+          <span class="dot" id="model-dot" data-model-dot></span><span id="model-status" data-model-status>กำลังโหลด AI…</span>
           <button class="link-btn" id="btn-model-retry" type="button" hidden>ลองใหม่</button>
-          <button class="link-btn" id="btn-model" type="button">เปลี่ยนโมเดล</button>
         </div>
+        <div class="progress" id="model-progress" hidden><span id="model-progress-fill"></span></div>
+
+        <div class="home-buttons">
+          <a class="pill-btn" href="#/pharmacy" data-tab><svg class="ic-search"><use href="#i-search"/></svg>ค้นหาร้านขายยาใกล้ฉัน</a>
+          <a class="pill-btn" href="https://www.pharmacycouncil.org/index.php?option=com_pharmacist_list" target="_blank" rel="noopener">ตรวจสอบรายชื่อเภสัชกร</a>
+        </div>
+        <p class="notice" id="home-notice" hidden></p>
+      </section>
+
+      <!-- ===================== ข้อมูลยา ===================== -->
+      <section class="page page-drugs" data-page="drugs" hidden>
+        <h1 class="page-title">ข้อมูลยา</h1>
+        <label class="search-box">
+          <svg><use href="#i-search"/></svg>
+          <input id="drug-q" type="search" placeholder="ค้นหาชื่อยา หรือกลุ่มยา" autocomplete="off" enterkeyhint="search" aria-label="ค้นหายา">
+        </label>
+        <p class="hint" id="drug-hint"></p>
+        <ul class="drug-list" id="drug-list"></ul>
+        <details class="more-labels" id="more-labels" hidden>
+          <summary id="more-labels-title"></summary>
+          <ul class="chips" id="more-labels-list"></ul>
+          <p class="hint">ผู้ดูแลเพิ่มข้อมูลได้ที่ไฟล์ <code>data/drugs.json</code> (ตั้ง <code>label</code> ให้ตรงกับชื่อที่สอน AI)</p>
+        </details>
+        <p class="fine-print">ข้อมูลเบื้องต้นเพื่อการเรียนรู้ ไม่ใช่คำแนะนำการรักษา — ก่อนใช้ยาอ่านฉลากและถามเภสัชกรทุกครั้ง</p>
+      </section>
+
+      <!-- ===================== รายละเอียดยา ===================== -->
+      <section class="page page-drug" data-page="drug" hidden>
+        <button class="back-link" type="button" data-back="/drugs"><svg><use href="#i-back"/></svg><span id="drug-back-text">ข้อมูลยา</span></button>
+        <div id="drug-detail"></div>
+      </section>
+
+      <!-- ===================== ร้านยาใกล้ฉัน ===================== -->
+      <section class="page page-pharmacy" data-page="pharmacy" hidden>
+        <h1 class="page-title">ร้านยาใกล้ฉัน</h1>
+        <div class="map-card">
+          <div class="map-empty" id="map-empty">
+            <svg class="map-pin"><use href="#t-pin"/></svg>
+            <p class="map-text" id="map-text">ดูร้านขายยารอบตัวคุณบนแผนที่</p>
+            <p class="hint" id="map-help" hidden></p>
+            <button class="btn btn-maroon" id="btn-locate" type="button"><svg><use href="#i-locate"/></svg><span>ใช้ตำแหน่งของฉัน</span></button>
+            <p class="hint">ใช้ตำแหน่งเพื่อเปิดแผนที่เท่านั้น แอปไม่เก็บไว้</p>
+          </div>
+          <iframe id="map-frame" title="แผนที่ร้านขายยาใกล้ฉัน" referrerpolicy="no-referrer-when-downgrade" hidden></iframe>
+        </div>
+        <a class="btn btn-maroon btn-block" id="btn-gmaps" href="https://www.google.com/maps/search/?api=1&amp;query=%E0%B8%A3%E0%B9%89%E0%B8%B2%E0%B8%99%E0%B8%82%E0%B8%B2%E0%B8%A2%E0%B8%A2%E0%B8%B2" target="_blank" rel="noopener"><svg><use href="#i-external"/></svg>เปิดใน Google Maps · นำทาง</a>
+
+        <section class="info-card">
+          <h2>เลือกร้านยาให้ปลอดภัย</h2>
+          <ul class="ticks">
+            <li>มองหาป้าย <b>ร้านขายยาแผนปัจจุบัน</b> และใบอนุญาตที่ติดไว้ในร้าน</li>
+            <li>ร้านขายยาแผนปัจจุบันต้องมี <b>เภสัชกรอยู่ประจำตลอดเวลาที่เปิด</b> ขอปรึกษาเภสัชกรได้เสมอ</li>
+            <li>ตรวจรายชื่อเภสัชกรได้ที่เว็บสภาเภสัชกรรม ด้วยเลขที่ใบอนุญาต หรือชื่อ-นามสกุลที่สะกดตรงทุกตัว</li>
+          </ul>
+          <a class="pill-btn" href="https://www.pharmacycouncil.org/index.php?option=com_pharmacist_list" target="_blank" rel="noopener"><svg><use href="#i-shield"/></svg>ตรวจสอบรายชื่อเภสัชกร</a>
+        </section>
+
+        <section class="info-card emergency">
+          <h2>ฉุกเฉิน</h2>
+          <a class="call" href="tel:1669"><b>1669</b><span>เจ็บป่วยฉุกเฉิน</span><svg><use href="#i-phone"/></svg></a>
+          <a class="call" href="tel:1367"><b>1367</b><span>ศูนย์พิษวิทยา · กินยาผิดหรือเกินขนาด (24 ชม.)</span><svg><use href="#i-phone"/></svg></a>
+        </section>
+      </section>
+
+      <!-- ===================== บัตรประจำตัว ===================== -->
+      <section class="page page-card" data-page="card" hidden>
+        <h1 class="page-title">บัตรประจำตัว</h1>
+        <div id="card-view"></div>
+      </section>
+
+      <!-- ===================== แก้ไขบัตรประจำตัว ===================== -->
+      <section class="page page-card-edit" data-page="card-edit" hidden>
+        <button class="back-link" type="button" data-back="/card"><svg><use href="#i-back"/></svg>บัตรประจำตัว</button>
+        <h1 class="page-title">ข้อมูลบัตรประจำตัว</h1>
+        <form class="form" id="card-form" autocomplete="off" novalidate>
+          <label class="field"><span>ชื่อ-นามสกุล</span><input name="name" maxlength="80"></label>
+          <div class="field-row">
+            <label class="field"><span>วันเกิด</span><input name="birth" type="date"></label>
+            <label class="field"><span>กรุ๊ปเลือด</span>
+              <select name="blood"><option value="">ไม่ทราบ</option><option>A</option><option>B</option><option>AB</option><option>O</option></select>
+            </label>
+          </div>
+          <label class="field field-short"><span>น้ำหนัก (กก.)</span><input name="weight" type="number" inputmode="decimal" min="1" max="300" step="0.1"></label>
+
+          <fieldset class="field allergy-field">
+            <legend>ยาที่แพ้</legend>
+            <div class="chip-input" id="allergy-chips">
+              <input id="allergy-input" maxlength="60" placeholder="พิมพ์ชื่อยาที่แพ้" enterkeyhint="done" aria-label="ชื่อยาที่แพ้">
+              <button class="chip-add" id="allergy-add" type="button">เพิ่ม</button>
+            </div>
+            <div class="suggest" id="allergy-suggest"></div>
+            <label class="check"><input type="checkbox" name="noAllergy"> ไม่มีประวัติแพ้ยา</label>
+          </fieldset>
+
+          <label class="field"><span>โรคประจำตัว</span><textarea name="diseases" rows="2" maxlength="300" placeholder="เช่น หอบหืด เบาหวาน"></textarea></label>
+          <label class="field"><span>ยาที่ใช้ประจำ</span><textarea name="meds" rows="2" maxlength="300"></textarea></label>
+          <div class="field-row">
+            <label class="field"><span>ผู้ติดต่อฉุกเฉิน</span><input name="contactName" maxlength="60" placeholder="เช่น แม่"></label>
+            <label class="field"><span>เบอร์โทร</span><input name="contactPhone" type="tel" inputmode="tel" maxlength="20"></label>
+          </div>
+          <label class="field"><span>หมายเหตุ</span><textarea name="note" rows="2" maxlength="300"></textarea></label>
+          <p class="privacy"><svg><use href="#i-lock"/></svg>ข้อมูลเก็บในเครื่องนี้เท่านั้น ไม่ถูกส่งไปไหน</p>
+          <div class="form-actions">
+            <button class="btn btn-ghost" type="button" data-back="/card">ยกเลิก</button>
+            <button class="btn btn-maroon" type="submit">บันทึก</button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <!-- แถบเมนูล่าง -->
+    <nav class="tabbar" aria-label="เมนูหลัก">
+      <a class="tab" href="#/card" data-tab="card"><svg class="tab-ic"><use href="#t-card"/></svg><span class="tab-label">บัตรประจำตัว</span></a>
+      <button class="tab tab-soon" id="tab-reminder" type="button"><svg class="tab-ic"><use href="#t-clock"/></svg><span class="tab-label">เตือนกินยา</span></button>
+      <a class="tab tab-home" href="#/" data-tab="home"><span class="tab-home-bg"><svg class="tab-ic"><use href="#t-home"/></svg></span><span class="tab-label">หน้าหลัก</span></a>
+      <a class="tab" href="#/drugs" data-tab="drugs"><svg class="tab-ic"><use href="#t-capsule"/></svg><span class="tab-label">ข้อมูลยา</span></a>
+      <a class="tab" href="#/pharmacy" data-tab="pharmacy"><svg class="tab-ic"><use href="#t-pin"/></svg><span class="tab-label">ร้านยาใกล้ฉัน</span></a>
+    </nav>
+  </div>
+
+  <!-- ===================== หน้าสแกน (เต็มจอ) ===================== -->
+  <section class="page page-scan" data-page="scan" hidden>
+    <div class="stage" id="stage">
+      <video id="video" playsinline muted autoplay></video>
+      <img id="photo" alt="" hidden>
+      <canvas class="overlay" id="overlay"></canvas>
+
+      <div class="stage-msg" id="stage-msg" hidden>
+        <div class="spinner"></div>
+        <p class="msg-text" id="stage-msg-text"></p>
+        <p class="muted small" id="stage-msg-help"></p>
+        <div class="row" id="stage-msg-actions"></div>
       </div>
 
-      <div class="home-actions">
-        <a class="btn btn-primary" href="#/scan"><svg><use href="#i-camera"/></svg>เปิดกล้อง</a>
-        <button class="btn btn-ghost" type="button" data-pick-photo><svg><use href="#i-image"/></svg>เลือกรูปจากเครื่อง</button>
-        <p class="muted privacy">AI ทำงานบนเครื่องนี้ ภาพจากกล้องไม่ถูกส่งออกไปไหน</p>
-      </div>
-    </section>
-
-    <!-- ===================== หน้าสแกน ===================== -->
-    <section class="page page-scan" data-page="scan" hidden>
-      <div class="stage" id="stage">
-        <video id="video" playsinline muted autoplay></video>
-        <img id="photo" alt="" hidden>
-        <div class="guide" id="guide" hidden></div>
-
-        <div class="stage-msg" id="stage-msg" hidden>
-          <div class="spinner"></div>
-          <p class="msg-text" id="stage-msg-text"></p>
-          <p class="muted small" id="stage-msg-help"></p>
-          <div class="row" id="stage-msg-actions"></div>
-        </div>
-
-        <div class="topbar">
+      <div class="topbar">
+        <div class="topbar-side">
           <button class="icon-btn" id="btn-back" type="button" aria-label="กลับ"><svg><use href="#i-back"/></svg></button>
-          <div class="spacer"></div>
+        </div>
+        <span class="topbar-title">สแกนยา</span>
+        <div class="topbar-side end">
           <button class="icon-btn" type="button" data-pick-photo aria-label="เลือกรูป"><svg><use href="#i-image"/></svg></button>
-          <button class="icon-btn" id="btn-camera" type="button" aria-label="กลับไปใช้กล้อง" hidden><svg><use href="#i-camera"/></svg></button>
           <button class="icon-btn" id="btn-flip" type="button" aria-label="สลับกล้องหน้า/หลัง" hidden><svg><use href="#i-flip"/></svg></button>
         </div>
       </div>
 
-      <div class="sheet">
-        <div class="answer" id="answer" data-state="idle">
-          <div class="answer-label" id="answer-label">…</div>
-          <div class="answer-prob" id="answer-prob"></div>
-        </div>
-        <ul class="bars" id="bars"></ul>
-      </div>
-    </section>
-  </main>
+      <div class="allergy-alert" id="allergy-alert" role="alert" hidden><svg><use href="#i-warn"/></svg><span id="allergy-alert-text"></span></div>
 
-  <!-- ===================== เปลี่ยนโมเดล ===================== -->
-  <dialog id="dlg-model">
-    <form class="dlg" id="model-form">
-      <h2>เปลี่ยนโมเดล</h2>
-      <p class="muted small">ใน Teachable Machine กด <b>Export Model</b> → แท็บ <b>Tensorflow.js</b> → <b>Upload my model</b> แล้วคัดลอกลิงก์มาวางที่นี่</p>
-      <input id="model-url" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false"
-             placeholder="https://teachablemachine.withgoogle.com/models/…/">
-      <p class="error small" id="model-url-error" hidden></p>
-      <div class="row">
-        <button class="btn btn-ghost" id="btn-model-cancel" type="button">ยกเลิก</button>
-        <button class="btn btn-primary" id="btn-model-save" type="submit">ใช้โมเดลนี้</button>
+      <!-- ถ่ายนิ่ง (กล้องสด) / ถ่ายใหม่ (ภาพนิ่ง) -->
+      <div class="stage-bottom">
+        <button class="shutter" id="btn-shot" type="button" hidden>
+          <span class="shutter-ring"></span>
+          <span class="shutter-label">ถ่ายนิ่ง · ตรวจละเอียด</span>
+        </button>
+        <button class="btn btn-light" id="btn-again" type="button" hidden><svg><use href="#i-camera"/></svg><span id="btn-again-text">ถ่ายใหม่</span></button>
       </div>
-      <button class="link-btn" id="btn-model-reset" type="button" hidden>กลับไปใช้โมเดลตั้งต้น</button>
-    </form>
-  </dialog>
+    </div>
 
+    <div class="sheet">
+      <div class="found-title" id="found-title">…</div>
+      <ul class="found-list" id="found-list"></ul>
+      <label class="thr" id="thr-row">
+        <span>ความมั่นใจขั้นต่ำ</span>
+        <input type="range" id="thr" min="10" max="95" step="5">
+        <output id="thr-val"></output>
+      </label>
+      <p class="sheet-foot" id="speed"></p>
+      <p class="sheet-notice" id="sheet-notice" hidden></p>
+    </div>
+  </section>
+
+  <!-- ===================== เมนูข้าง ===================== -->
+  <div class="drawer" id="drawer" inert>
+    <div class="drawer-backdrop" data-close-drawer></div>
+    <aside class="drawer-panel" role="dialog" aria-modal="true" aria-label="เมนู">
+      <div class="drawer-head">
+        <span class="drawer-logo"><svg><use href="#logo"/></svg></span>
+        <button class="icon-btn" id="btn-drawer-close" type="button" data-close-drawer aria-label="ปิดเมนู"><svg><use href="#i-close"/></svg></button>
+      </div>
+      <div class="drawer-body">
+        <section class="drawer-sec">
+          <h2>AI ในแอป</h2>
+          <div class="model-line start"><span class="dot" data-model-dot></span><span data-model-status>กำลังโหลด AI…</span></div>
+          <p class="hint" id="model-name"></p>
+          <div class="chips" id="model-labels"></div>
+        </section>
+        <section class="drawer-sec">
+          <h2>สแกนให้แม่น</h2>
+          <ul class="ticks small">
+            <li>วางยาบนพื้นสีเรียบ แสงสว่างพอ ไม่มีเงาบัง</li>
+            <li>เม็ดยาไม่ซ้อนกัน ถือกล้องนิ่ง ระยะเท่ากับตอนสอน AI</li>
+            <li>กด <b>ถ่ายนิ่ง</b> ให้ AI ตรวจละเอียดหลายรอบ</li>
+            <li>AI รู้จักเฉพาะยาที่สอนไว้ ยาอื่นอาจทายผิด</li>
+          </ul>
+        </section>
+        <nav class="drawer-links">
+          <a href="/studio/" id="btn-studio" hidden><svg><use href="#i-teach"/></svg>สอน AI เพิ่ม (เฉพาะในคอม)</a>
+          <a href="https://www.pharmacycouncil.org/index.php?option=com_pharmacist_list" target="_blank" rel="noopener"><svg><use href="#i-shield"/></svg>ตรวจสอบรายชื่อเภสัชกร</a>
+          <a href="tel:1669"><svg><use href="#i-phone"/></svg>เจ็บป่วยฉุกเฉิน โทร 1669</a>
+        </nav>
+        <p class="notice" id="drawer-notice" hidden></p>
+        <p class="hint">AI ทำงานบนเครื่องนี้ ภาพจากกล้องไม่ถูกส่งออกไปไหน</p>
+      </div>
+    </aside>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
   <input type="file" id="file" accept="image/*" hidden>
-
-  <!-- ไลบรารี AI (ล็อกเวอร์ชัน + integrity กันไฟล์ถูกแก้) -->
-  <script defer src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"
-          integrity="sha384-vE8hbVJ4lezako5rlvE7bY0BVzWlFhZncPlckrqNwcUQpVtgbENTgZ8TBbnPjZre" crossorigin="anonymous"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8.5/dist/teachablemachine-image.min.js"
-          integrity="sha384-4Q4fzaRr/bPyBiOertaWuZ8Zn987vAWqtNLbL6h+tf/Y+flpirtyqFTd7q9ELxjS" crossorigin="anonymous"></script>
   <script type="module" src="js/app.js"></script>
 </body>
 </html>
