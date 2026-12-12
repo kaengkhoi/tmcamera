@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="กล้องทายของ">
+  <title>กล้องทายของ</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <!-- ไอคอน (ใช้ซ้ำด้วย <use href="#i-…">) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></symbol>
+    <symbol id="i-flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/><path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5"/><circle cx="12" cy="12" r="3"/><path d="M18 22l-3-3 3-3"/><path d="M6 2l3 3-3 3"/></symbol>
+  </svg>
+
+  <main id="app">
+    <!-- ===================== หน้าแรก ===================== -->
+    <section class="page page-home" data-page="home" hidden>
+      <header class="home-hero">
+        <img class="home-logo" src="icons/icon-192.png" alt="">
+        <h1>กล้องทายของ</h1>
+        <p class="muted">ส่องกล้องไปที่สิ่งของ แล้ว AI จะบอกว่าคืออะไร</p>
+      </header>
+
+      <div class="card">
+        <div class="model-status"><span class="dot" id="model-dot"></span><span id="model-status">กำลังโหลดโมเดล…</span></div>
+        <div class="chips" id="model-labels"></div>
+        <div class="model-foot">
+          <span class="muted small" id="model-source"></span>
+          <button class="link-btn" id="btn-model-retry" type="button" hidden>ลองใหม่</button>
+          <button class="link-btn" id="btn-model" type="button">เปลี่ยนโมเดล</button>
+        </div>
+      </div>
+
+      <div class="home-actions">
+        <a class="btn btn-primary" href="#/scan"><svg><use href="#i-camera"/></svg>เปิดกล้อง</a>
+        <button class="btn btn-ghost" type="button" data-pick-photo><svg><use href="#i-image"/></svg>เลือกรูปจากเครื่อง</button>
+        <p class="muted privacy">AI ทำงานบนเครื่องนี้ ภาพจากกล้องไม่ถูกส่งออกไปไหน</p>
+      </div>
+    </section>
+
+    <!-- ===================== หน้าสแกน ===================== -->
+    <section class="page page-scan" data-page="scan" hidden>
+      <div class="stage" id="stage">
+        <video id="video" playsinline muted autoplay></video>
+        <img id="photo" alt="" hidden>
+        <div class="guide" id="guide" hidden></div>
+
+        <div class="stage-msg" id="stage-msg" hidden>
+          <div class="spinner"></div>
+          <p class="msg-text" id="stage-msg-text"></p>
+          <p class="muted small" id="stage-msg-help"></p>
+          <div class="row" id="stage-msg-actions"></div>
+        </div>
+
+        <div class="topbar">
+          <button class="icon-btn" id="btn-back" type="button" aria-label="กลับ"><svg><use href="#i-back"/></svg></button>
+          <div class="spacer"></div>
+          <button class="icon-btn" type="button" data-pick-photo aria-label="เลือกรูป"><svg><use href="#i-image"/></svg></button>
+          <button class="icon-btn" id="btn-camera" type="button" aria-label="กลับไปใช้กล้อง" hidden><svg><use href="#i-camera"/></svg></button>
+          <button class="icon-btn" id="btn-flip" type="button" aria-label="สลับกล้องหน้า/หลัง" hidden><svg><use href="#i-flip"/></svg></button>
+        </div>
+      </div>
+
+      <div class="sheet">
+        <div class="answer" id="answer" data-state="idle">
+          <div class="answer-label" id="answer-label">…</div>
+          <div class="answer-prob" id="answer-prob"></div>
+        </div>
+        <ul class="bars" id="bars"></ul>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== เปลี่ยนโมเดล ===================== -->
+  <dialog id="dlg-model">
+    <form class="dlg" id="model-form">
+      <h2>เปลี่ยนโมเดล</h2>
+      <p class="muted small">ใน Teachable Machine กด <b>Export Model</b> → แท็บ <b>Tensorflow.js</b> → <b>Upload my model</b> แล้วคัดลอกลิงก์มาวางที่นี่</p>
+      <input id="model-url" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false"
+             placeholder="https://teachablemachine.withgoogle.com/models/…/">
+      <p class="error small" id="model-url-error" hidden></p>
+      <div class="row">
+        <button class="btn btn-ghost" id="btn-model-cancel" type="button">ยกเลิก</button>
+        <button class="btn btn-primary" id="btn-model-save" type="submit">ใช้โมเดลนี้</button>
+      </div>
+      <button class="link-btn" id="btn-model-reset" type="button" hidden>กลับไปใช้โมเดลตั้งต้น</button>
+    </form>
+  </dialog>
+
+  <input type="file" id="file" accept="image/*" hidden>
+
+  <!-- ไลบรารี AI (ล็อกเวอร์ชัน + integrity กันไฟล์ถูกแก้) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"
+          integrity="sha384-vE8hbVJ4lezako5rlvE7bY0BVzWlFhZncPlckrqNwcUQpVtgbENTgZ8TBbnPjZre" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8.5/dist/teachablemachine-image.min.js"
+          integrity="sha384-4Q4fzaRr/bPyBiOertaWuZ8Zn987vAWqtNLbL6h+tf/Y+flpirtyqFTd7q9ELxjS" crossorigin="anonymous"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
