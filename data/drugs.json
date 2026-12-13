@@ -2058,19 +2058,6 @@
       "keys": ["metronidazole", "เมโทรนิดาโซล", "เมโทรไนดาโซล", "ยาปฏิชีวนะ", "antibiotic"],
       "checked": false,
       "source": "อย. เอกสารกำกับยาสำหรับประชาชน (ฉบับอ้างอิง) https://drug.fda.moph.go.th/media.php?id=808598399409594368"
-    },
-    {
-      "id": "simvastatin-10",
-      "label": "SIMVAstatin",
-      "name": "ซิมวาสแตติน",
-      "en": "SIMVAstatin 10 MG",
-      "type": "ยาควบคุมพิเศษ",
-      "pill": {"shape": "oval", "colors": ["#feedbe"]},
-      "use": "ยาควบคุมระดับไขมันในเลือด",
-      "how": "ก่อนนอน ครั้งละ 1 เม็ด",
-      "when": ["ก่อนนอน"],
-      "warn": ["หยุดยาและพบแพทย์ทันทีหากมีอาการเจ็บกล้ามเนื้อโดยไม่มีสาเหตุ"],
-      "checked": false
     }
   ]
 }
