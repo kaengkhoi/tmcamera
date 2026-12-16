@@ -1,0 +1,37 @@
+{
+  "format": "yolo-onnx",
+  "name": "อ่านตัวเลขเครื่องวัดความดัน",
+  "file": "model.onnx",
+  "imgsz": 640,
+  "dynamic": true,
+  "labels": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9"
+  ],
+  "version": "20261216-211259",
+  "trainedAt": "2026-12-16T22:02:06+07:00",
+  "images": {
+    "train": 5126,
+    "check": 874,
+    "synthetic": true
+  },
+  "agnosticNms": true,
+  "stillViews": [
+    ""
+  ],
+  "metrics": {
+    "mAP50": 0.978,
+    "precision": 0.971,
+    "recall": 0.927
+  },
+  "base": "yolo26n.pt",
+  "license": "AGPL-3.0 — เทรนด้วย Ultralytics YOLO (https://github.com/ultralytics/ultralytics)"
+}

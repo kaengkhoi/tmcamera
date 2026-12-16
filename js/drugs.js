@@ -97,6 +97,9 @@ export function loadDrugs() {
 
 export const isLoaded = () => loaded;
 
+/** ยาทั้งหมดที่มีข้อมูล (ใช้แนะนำชื่อยาในหน้า บันทึกประวัติ) */
+export const allDrugs = () => data.drugs;
+
 /** ยาจาก id หรือชื่อที่ AI รู้จัก (label) — ไม่เจอ = null */
 export function findDrug(key) {
   if (key == null || key === '') return null;
@@ -312,6 +315,8 @@ function renderDetail(key) {
       'หมายเหตุ: ข้อมูลยานี้ยังไม่ผ่านการตรวจจากเภสัชกร ใช้เป็นข้อมูลเบื้องต้นเท่านั้น'),
     section('ใช้สำหรับ', d.use),
     howCard(d),
+    !hits.length && h('a', { class: 'pill-btn add-log', href: `#/log/med/new/${encodeURIComponent(d.id)}` },
+      icon('i-plus'), 'บันทึกเป็นยาที่ต้องกินประจำ'),
     section('ข้อควรระวัง', d.warn, { cls: 'warn', ic: 'i-warn' }),
     section('อาการไม่พึงประสงค์', d.side),
     section('ลักษณะยา', d.looks),

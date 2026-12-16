@@ -57,6 +57,39 @@ export function toast(text, ms = 2600) {
   toastTimer = setTimeout(() => { t.hidden = true; }, ms);
 }
 
+/**
+ * กล่องถามให้เลือก (แทน confirm ที่มีแค่ ตกลง/ยกเลิก)
+ *   const v = await ask({ title, text, buttons: [{ label, value, primary }] })  → value หรือ null (ปิด/กดนอกกล่อง)
+ */
+export function ask({ title, text = '', buttons }) {
+  return new Promise((resolve) => {
+    const prev = document.activeElement;
+    const close = (value) => {
+      box.remove();
+      document.removeEventListener('keydown', onKey);
+      window.removeEventListener('popstate', onNav);
+      window.removeEventListener('hashchange', onNav);
+      prev?.focus?.({ preventScroll: true });
+      resolve(value);
+    };
+    const onKey = (ev) => { if (ev.key === 'Escape') close(null); };
+    const onNav = () => close(null); // กดย้อนกลับ/เปลี่ยนหน้า = ยกเลิก (กล่องไม่ค้างบนหน้าอื่น)
+    const box = h('div', { class: 'ask', role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
+      h('div', { class: 'ask-backdrop', onclick: () => close(null) }),
+      h('div', { class: 'ask-panel' },
+        h('h2', null, title),
+        text && h('p', null, text),
+        h('div', { class: 'ask-buttons' }, buttons.map((b) => h('button', {
+          type: 'button', class: `btn ${b.primary ? 'btn-maroon' : 'btn-ghost'}`, onclick: () => close(b.value),
+        }, b.label, b.sub && h('small', null, b.sub))))));
+    document.body.append(box);
+    document.addEventListener('keydown', onKey);
+    window.addEventListener('popstate', onNav);
+    window.addEventListener('hashchange', onNav);
+    box.querySelector('.ask-buttons button')?.focus({ preventScroll: true });
+  });
+}
+
 // ---------------- รูปยา (วาดจากข้อมูลใน data/drugs.json) ----------------
 const EDGE = 'rgba(70, 40, 30, .32)';
 const GLASS = '#eef3f8'; // ขวด/หลอด/ซอง (สีของตัวยาอยู่ใน colors)

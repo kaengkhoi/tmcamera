@@ -7,10 +7,11 @@ import { CONFIG } from './config.js';
 import { Camera, loadImageFile } from './camera.js';
 import { loadDetector, LiveDetector } from './detector.js';
 import { Overlay, colorFor, fitTransform } from './overlay.js';
-import { h, toast } from './ui.js';
+import { h } from './ui.js';
 import * as drugs from './drugs.js';
 import * as pharmacy from './pharmacy.js';
 import * as profile from './profile.js';
+import * as log from './log.js';
 
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => document.querySelectorAll(sel);
@@ -561,6 +562,9 @@ const ROUTES = [
   { page: 'pharmacy', re: /^\/pharmacy$/, tab: 'pharmacy' },
   { page: 'card', re: /^\/card$/, tab: 'card' },
   { page: 'card-edit', re: /^\/card\/edit$/, tab: 'card', parent: '/card' },
+  { page: 'log', re: /^\/log(?:\/(bp|report))?$/, tab: 'log' },
+  { page: 'log-med', re: /^\/log\/med\/(.+)$/, tab: 'log', parent: '/log' },
+  { page: 'log-bp', re: /^\/log\/bp\/(.+)$/, tab: 'log', parent: '/log/bp' },
 ];
 
 const ENTER = {
@@ -574,6 +578,9 @@ const ENTER = {
   pharmacy: () => pharmacy.enter(),
   card: () => profile.showCard(),
   'card-edit': () => profile.showForm(),
+  log: (m, prev) => log.show(m[1] === 'bp' ? 'bp' : m[1] === 'report' ? 'report' : 'meds', prev),
+  'log-med': (m, prev) => log.showMedForm(safeDecode(m[1]), prev),
+  'log-bp': (m) => log.showBpForm(safeDecode(m[1])),
 };
 
 function safeDecode(s) {
@@ -716,7 +723,6 @@ document.addEventListener('keydown', (ev) => {
   if (!el.btnShot.hidden) takeSnapshot();
   else if (!el.btnAgain.hidden) startCamera();
 });
-$('#tab-reminder').addEventListener('click', () => toast('เตือนกินยา — กำลังพัฒนา เร็ว ๆ นี้'));
 for (const n of [$('#home-notice'), $('#sheet-notice'), $('#drawer-notice')]) {
   n.textContent = CONFIG.NOTICE || '';
   n.hidden = !CONFIG.NOTICE;
@@ -738,6 +744,7 @@ renderThreshold();
 
 // สลับไปแอปอื่น → ปิดกล้อง (ประหยัดแบต + ไฟกล้องดับ) กลับมาค่อยเปิดใหม่
 document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && state.page === 'log') log.refresh(); // เปิดค้างไว้ข้ามวัน → รายการกินยาของวันใหม่
   if (state.page !== 'scan' || state.mode !== 'camera') return;
   if (document.hidden) {
     state.token++;
@@ -752,6 +759,7 @@ document.addEventListener('visibilitychange', () => {
 
 // ---------------- เริ่มแอป ----------------
 drugs.setContext({ labels: modelLabels, allergies: () => profile.allergiesOf() });
+log.setContext({ back, go, openTab });
 profile.setContext({
   back,
   suggestions: () => drugs.allergySuggestions(),
