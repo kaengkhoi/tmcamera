@@ -1,7 +1,7 @@
 // ============================================================
 //  bpread.js — อ่านค่าความดันจากรูปจอเครื่องวัด / ใบพิมพ์ผล
 //  AI อ่านตัวเลข (model-bp/) โหลดเมื่อใช้ครั้งแรกเท่านั้น · ทำงานในเครื่อง รูปไม่ถูกส่งไปไหน
-//  ตรวจหลักทีละตัว (detector.js) → แปลงเป็นค่า (bpparse.js) · ไม่เจอ → ลองหมุนรูป 90° ซ้าย/ขวา
+//  ตรวจเลขทีละหลัก + ป้าย SYS/DIA/PUL/MAP (detector.js) → แปลงเป็นค่า (bpparse.js) · ไม่เจอ → ลองหมุนรูป 90° ซ้าย/ขวา
 // ============================================================
 import { loadDetector } from './detector.js';
 import { parseReading } from './bpparse.js';
@@ -40,7 +40,7 @@ function unrotate(box, deg, w, h) {
   return { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) };
 }
 
-/** ส่วนของรูปที่มีตัวเลข (ขยายขอบ) → ซูมดูอีกรอบให้ตัวเลขใหญ่ขึ้น · null = ตัวเลขเต็มรูปอยู่แล้ว ซูมไม่ช่วย */
+/** ส่วนของรูปที่มีตัวเลข/ป้าย (ขยายขอบ) → ซูมดูอีกรอบให้ตัวเลขใหญ่ขึ้น · null = ตัวเลขเต็มรูปอยู่แล้ว ซูมไม่ช่วย */
 function zoomArea(objects, W, H) {
   if (objects.length < 2) return null;
   const hs = objects.map((o) => o.h).sort((a, b) => a - b);
@@ -57,6 +57,14 @@ function zoomArea(objects, W, H) {
   return { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
 }
 
+function median(xs) {
+  const s = [...xs].sort((a, b) => a - b);
+  return s.length ? s[Math.floor(s.length / 2)] : 0;
+}
+
+/** (โหมด 'small' ไว้เทียบผล) ตัวเลขที่ AI เห็นในรูปย่อ 640 สูงไม่ถึงนี้ = เล็ก → ซูม */
+const SMALL_DIGIT = 28;
+
 function cropOf(img, a) {
   const c = document.createElement('canvas');
   c.width = Math.max(1, Math.round(a.w));
@@ -68,13 +76,15 @@ function cropOf(img, a) {
 /**
  * รูป (<img>/<canvas>) → { sys, dia, pul, boxes: { sys, dia, pul } (กรอบในรูป), ms } หรือ null = อ่านไม่ออก
  * ผลต้องให้ผู้ใช้ตรวจกับรูปเองทุกครั้ง
- *  1) ทั้งรูป  2) ยังไม่ได้/ไม่เจอชีพจร → ซูมส่วนที่มีตัวเลข (ใบพิมพ์/เครื่องวัดเล็กในรูป)  3) ยังไม่ได้ → ลองหมุน 90° ซ้าย/ขวา
- *  ผลจากทั้งรูปที่ครบแล้วไม่เอาผลซูมมาแทน: วัดกับภาพทดสอบ 300 รูปแล้ว ซูมทุกครั้งอ่านผิดมากขึ้น (_dev/eval_bpread.py)
+ *  1) ทั้งรูป  2) ยังไม่ได้/ไม่เจอชีพจร/รูปละเอียดที่ซูมแล้วชัดขึ้น → ซูมส่วนที่มีตัวเลข (ใบพิมพ์/เครื่องวัดเล็กในรูป)
+ *  3) ยังไม่ได้ → ลองหมุน 90° ซ้าย/ขวา
+ *  zoom: 'auto' (ใช้ในแอป) · 'small' / 'always' / 'never' ไว้วัดผลเทียบกันเท่านั้น (_dev/eval_bpread.py)
  */
-export async function readPhoto(img, { onProgress } = {}) {
+export async function readPhoto(img, { onProgress, zoom = 'auto' } = {}) {
   const model = await loadReader({ onProgress });
   const w = img.naturalWidth || img.width;
   const h = img.naturalHeight || img.height;
+  const size = model.imgsz || 640;
   const detect = (src) => model.detectStill(src, { minScore: 0.25, maxDet: 300 });
   let best = null;
   let ms = 0;
@@ -83,14 +93,23 @@ export async function readPhoto(img, { onProgress } = {}) {
     ms += first.ms;
     best = parseReading(first.objects, { minScore: 0.3 });
     if (best) best.deg = 0;
-    const area = best?.pul != null ? null : zoomArea(first.objects.filter((o) => o.score >= 0.3), w, h);
-    if (area) {
+    const seen = first.objects.filter((o) => o.score >= 0.3);
+    const area = zoom === 'never' ? null : zoomArea(seen, w, h);
+    // ซูมแล้วได้พิกเซลจริงเพิ่มกี่เท่า: รูปมือถือ (ด้านยาว 3000–4000) ถูกย่อเหลือ 640 ก่อนให้ AI ดู
+    // → ส่วนที่มีตัวเลขเล็กในรูป ซูมแล้วชัดขึ้นมาก (เลข 1 กับ 7 ต่างกันแค่ขีดบนบาง ๆ · ป้าย SYS/DIA ตัวเล็ก)
+    const gain = area ? Math.max(w, h) / Math.max(area.w, area.h, size) : 0;
+    const digitH = (median(seen.filter((o) => o.cls <= 9).map((o) => o.h)) * size) / Math.max(w, h);
+    const sharp = gain >= 1.5 && (zoom !== 'small' || digitH < SMALL_DIGIT);
+    if (area && (zoom === 'always' || sharp || !best || best.pul == null)) {
       const z = await detect(cropOf(img, area));
       if (z) {
         ms += z.ms;
         const objects = z.objects.map((o) => ({ ...o, x: o.x + area.x, y: o.y + area.y }));
         const p = parseReading(objects, { minScore: 0.3 });
-        if (p && (!best || p.pul != null)) best = { ...p, deg: 0 };
+        // ชัดขึ้นจริง → เชื่อผลซูม (เว้นแต่ผลซูมไม่เจอชีพจรที่ทั้งรูปเจอ)
+        // รูปเล็ก ซูมแล้วแค่ขยายภาพเดิม → ใช้ผลซูมเฉพาะเมื่อทั้งรูปอ่านไม่ครบ
+        const prefer = zoom === 'always' || sharp;
+        if (p && (!best || (prefer ? p.pul != null || best.pul == null : p.pul != null && best.pul == null))) best = { ...p, deg: 0 };
       }
     }
   }
