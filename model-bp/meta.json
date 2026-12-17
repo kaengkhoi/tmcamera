@@ -14,13 +14,17 @@
     "6",
     "7",
     "8",
-    "9"
+    "9",
+    "SYS",
+    "DIA",
+    "PUL",
+    "MAP"
   ],
-  "version": "20261216-211259",
-  "trainedAt": "2026-12-16T22:02:06+07:00",
+  "version": "20261217-141534",
+  "trainedAt": "2026-12-17T15:11:02+07:00",
   "images": {
-    "train": 5126,
-    "check": 874,
+    "train": 7702,
+    "check": 1298,
     "synthetic": true
   },
   "agnosticNms": true,
@@ -28,10 +32,10 @@
     ""
   ],
   "metrics": {
-    "mAP50": 0.978,
-    "precision": 0.971,
-    "recall": 0.927
+    "mAP50": 0.964,
+    "precision": 0.963,
+    "recall": 0.914
   },
-  "base": "yolo26n.pt",
+  "base": "digit reader 20261216-211259",
   "license": "AGPL-3.0 — เทรนด้วย Ultralytics YOLO (https://github.com/ultralytics/ultralytics)"
 }
