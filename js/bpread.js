@@ -57,14 +57,6 @@ function zoomArea(objects, W, H) {
   return { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
 }
 
-function median(xs) {
-  const s = [...xs].sort((a, b) => a - b);
-  return s.length ? s[Math.floor(s.length / 2)] : 0;
-}
-
-/** (โหมด 'small' ไว้เทียบผล) ตัวเลขที่ AI เห็นในรูปย่อ 640 สูงไม่ถึงนี้ = เล็ก → ซูม */
-const SMALL_DIGIT = 28;
-
 function cropOf(img, a) {
   const c = document.createElement('canvas');
   c.width = Math.max(1, Math.round(a.w));
@@ -78,7 +70,7 @@ function cropOf(img, a) {
  * ผลต้องให้ผู้ใช้ตรวจกับรูปเองทุกครั้ง
  *  1) ทั้งรูป  2) ยังไม่ได้/ไม่เจอชีพจร/รูปละเอียดที่ซูมแล้วชัดขึ้น → ซูมส่วนที่มีตัวเลข (ใบพิมพ์/เครื่องวัดเล็กในรูป)
  *  3) ยังไม่ได้ → ลองหมุน 90° ซ้าย/ขวา
- *  zoom: 'auto' (ใช้ในแอป) · 'small' / 'always' / 'never' ไว้วัดผลเทียบกันเท่านั้น (_dev/eval_bpread.py)
+ *  zoom: 'auto' (ใช้ในแอป) · 'always' / 'never' ไว้วัดผลเทียบกันเท่านั้น (_dev/eval_bpread.py)
  */
 export async function readPhoto(img, { onProgress, zoom = 'auto' } = {}) {
   const model = await loadReader({ onProgress });
@@ -97,9 +89,10 @@ export async function readPhoto(img, { onProgress, zoom = 'auto' } = {}) {
     const area = zoom === 'never' ? null : zoomArea(seen, w, h);
     // ซูมแล้วได้พิกเซลจริงเพิ่มกี่เท่า: รูปมือถือ (ด้านยาว 3000–4000) ถูกย่อเหลือ 640 ก่อนให้ AI ดู
     // → ส่วนที่มีตัวเลขเล็กในรูป ซูมแล้วชัดขึ้นมาก (เลข 1 กับ 7 ต่างกันแค่ขีดบนบาง ๆ · ป้าย SYS/DIA ตัวเล็ก)
+    // วัดกับภาพจำลอง (2026-12-17) ถูกครบ — รูปแบบมือถือ 200 รูป: ไม่ซูม 84.5% · ซูมเมื่อชัดขึ้น 1.5 เท่า 94% · ซูมทุกรูป 94%
+    //   รูปทั่วไป 400 รูป: ไม่ซูม 90.5% · ซูมเมื่อชัดขึ้น 92.8% · ซูมทุกรูป 90.8% (ขยายรูปเล็กแล้วอ่านผิดเพิ่ม)
     const gain = area ? Math.max(w, h) / Math.max(area.w, area.h, size) : 0;
-    const digitH = (median(seen.filter((o) => o.cls <= 9).map((o) => o.h)) * size) / Math.max(w, h);
-    const sharp = gain >= 1.5 && (zoom !== 'small' || digitH < SMALL_DIGIT);
+    const sharp = gain >= 1.5;
     if (area && (zoom === 'always' || sharp || !best || best.pul == null)) {
       const z = await detect(cropOf(img, area));
       if (z) {

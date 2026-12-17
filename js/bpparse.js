@@ -7,8 +7,10 @@
 //     ช่องว่างกว้างผิดปกติ (เช่น 13/6, 132/85) = คนละจำนวน
 //     เลข 3 หลักขึ้นต้นด้วย 7 หรือ 4 เป็นความดัน/ชีพจรไม่ได้ = หลักร้อยคือ 1 ที่ AI อ่านผิด (เห็นขีดจาง ๆ ด้านบน) → แก้เป็น 1
 //  3) ป้ายบนจอ/ใบพิมพ์ (SYS, DIA, PR/PUL/PULSE, MAP และคำไทย) → จับคู่กับตัวเลขที่ป้ายนั้นกำกับ
-//     ลองทุกแบบ (ป้ายอยู่ซ้าย/ขวา/บน/ล่างของตัวเลข) เอาแบบที่จับคู่ได้มากและชิดที่สุด
+//     ลองทุกแบบ (ป้ายอยู่ซ้าย/ขวา/บน/ล่างของตัวเลข) เอาแบบที่จับคู่ได้มากและชิดที่สุด (ป้ายที่ AI ไม่มั่นใจนับน้อยลง)
 //     เลขที่มีป้าย MAP (ความดันเฉลี่ย) ไม่ใช่ตัวบน/ตัวล่าง/ชีพจร — เครื่องที่แสดง SYS MAP DIA PR จะไม่อ่านผิดแถว
+//     AI อ่านป้ายผิดชนิดได้ (ป้ายเล็ก): ป้ายชนิดเดียวกัน 2 อัน → เลือกตัวที่ค่ารวมสมจริงกว่า · ป้ายที่ขัดกันเองตัดออก
+//     · ป้าย MAP ที่ไม่อยู่ระหว่างตัวล่างกับตัวบน → ไม่ใช้ป้าย MAP แล้วเลือกใหม่
 //  4) เลือกตัวบน-ตัวล่าง-ชีพจร: ตรงป้ายได้คะแนนมาก · ไม่มีป้ายใช้ตำแหน่ง/ขนาด/ค่า
 //     ค่าอยู่ในช่วงที่เป็นไปได้ · ตัวบนมากกว่าตัวล่าง · ตัวบนมาก่อน (อยู่บน/ซ้าย) · ชอบตัวใหญ่ และคู่ที่ติดกัน
 //     เลขระหว่างตัวบนกับตัวล่างที่ค่าอยู่ช่วง MAP (ตัวล่าง + ¼–½ ของส่วนต่าง) = MAP ไม่ใช่ตัวคั่น
@@ -97,7 +99,8 @@ function group(items, theta = 0) {
       const overlap = Math.min(last.cy + last.rh / 2, d.cy + d.rh / 2) - Math.max(last.cy - last.rh / 2, d.cy - d.rh / 2);
       if (overlap < 0.55 * hMin) continue;                                     // คนละแถว
       const dx = d.cx - last.cx;
-      if (dx < 0.2 * hMin || dx > 1.25 * hMax) continue;                      // ซ้อนกัน หรือห่างเกินไป
+      // ซ้อนกัน หรือห่างเกินไป (เลข 1 ของจอ 7 ขีดอยู่ชิดขวาของช่อง จุดกลางจึงห่างจากหลักก่อนหน้ามากกว่าเลขอื่น)
+      if (dx < 0.2 * hMin || dx > (d.cls === 1 ? 1.45 : 1.25) * hMax) continue;
       if (!NO_LEFT_EDGE.has(d.cls) && edgeGap(last, d) > maxGap * hMax) continue; // มีอะไรคั่น เช่น / : -
       if (dx < bestDx) {
         best = g;
@@ -211,14 +214,33 @@ function roleProblems(byRole, drop = false) {
   if (g('sys') && !within(g('sys').value, RANGE.sys)) bad.push(['sys']);
   if (g('dia') && !within(g('dia').value, RANGE.dia)) bad.push(['dia']);
   if (g('sys') && g('dia') && g('sys').value - g('dia').value < 10) bad.push(['sys', 'dia']);
-  if (g('map') && ((g('sys') && g('map').value >= g('sys').value) || (g('dia') && g('map').value <= g('dia').value))) bad.push(['map']);
+  if (g('map') && (g('sys') && g('dia') ? mapFit(g('map'), g('sys'), g('dia')) === 0
+    : (g('sys') && g('map').value >= g('sys').value) || (g('dia') && g('map').value <= g('dia').value))) bad.push(['map']);
   if (drop) bad.flat().forEach((r) => byRole.delete(r));
   return bad.length;
+}
+
+/** ค่าตามป้ายดูไม่สมจริงแค่ไหน — ใช้เลือกเมื่อป้ายชนิดเดียวกันมี 2 อัน (AI อ่านป้าย MAP เป็น DIA ฯลฯ) */
+function implausible(byRole, cands) {
+  const s = byRole.get('sys');
+  const d = byRole.get('dia');
+  let bad = roleProblems(byRole) + (s && d && s.value - d.value < 20 ? 0.5 : 0); // ตัวบน-ตัวล่างห่างไม่ถึง 20 พบน้อย
+  // ตัวเลขใหญ่ที่เหลือต้องเป็น MAP หรือชีพจรได้ · เป็นไม่ได้ทั้งคู่ = น่าจะเลือกตัวล่างผิดตัว
+  if (s && d) {
+    const used = new Set(byRole.values());
+    const big = 0.6 * Math.max(s.dh, d.dh);
+    let odd = cands.filter((C) => !used.has(C) && C.dh >= big && mapFit(C, s, d) === 0);
+    if (!byRole.get('pul')) odd = odd.filter((C) => !within(C.value, RANGE.pul)).concat(odd.filter((C) => within(C.value, RANGE.pul)).slice(1));
+    bad += 0.25 * odd.length;
+  }
+  return bad;
 }
 
 // ป้ายส่วนใหญ่อยู่หน้า (ซ้าย) หรือบนตัวเลข · หลังตัวเลขมักเป็นหน่วย → ต้นทุนเพิ่มเล็กน้อย
 const RELS = ['left', 'right', 'above', 'below'];
 const REL_PRIOR = { left: 0, above: 0.05, right: 0.15, below: 0.2 };
+const W_COST = 0.5; // ป้ายที่อยู่ห่างตัวเลข (ต้นทุนสูง) นับเป็นหลักฐานน้อยลง
+const P_DROP = 0.3; // ป้ายที่ขัดกับป้ายอื่นจนต้องตัดออก
 
 /**
  * ป้ายทุกอันในรูป → Map(ตัวเลข → 'sys' | 'dia' | 'pul' | 'map')
@@ -232,7 +254,8 @@ function assignTags(tags, numbers) {
     const pairs = [];
     for (const T of tags) {
       for (const N of cands) {
-        const c = relCost(T, N, rel) + REL_PRIOR[rel];
+        // ป้ายที่ AI ไม่ค่อยมั่นใจ (อาจอ่านชนิดป้ายผิด) → ต้นทุนเพิ่ม
+        const c = relCost(T, N, rel) + REL_PRIOR[rel] + 0.5 * (1 - (T.score ?? 1));
         if (c < Infinity) pairs.push({ T, N, c });
       }
     }
@@ -240,24 +263,45 @@ function assignTags(tags, numbers) {
     const done = new Set();
     const roleOfNum = new Map();
     const numOfRole = new Map();
-    let cost = 0;
-    for (const { T, N, c } of pairs) {
+    const used = []; // คู่ป้าย-ตัวเลขที่จับได้
+    const alts = []; // ป้ายชนิดเดียวกันอีกอันชี้ตัวเลขอื่น
+    for (const pr of pairs) {
+      const { T, N } = pr;
       if (done.has(T)) continue;
       const r0 = roleOfNum.get(N);
       const n0 = numOfRole.get(T.role);
+      if (n0 && n0 !== N && !r0) alts.push(pr);
       if ((r0 && r0 !== T.role) || (n0 && n0 !== N)) continue;
       done.add(T);
+      used.push(pr);
       roleOfNum.set(N, T.role);
       numOfRole.set(T.role, N);
-      cost += c;
     }
     if (!done.size) continue;
-    const score = done.size - 0.15 * cost - 1.5 * roleProblems(numOfRole);
-    if (!best || score > best.score) best = { score, numOfRole };
+    // ป้ายซ้ำชนิด: เลือกตัวเลขที่ทำให้ค่ารวมสมจริงกว่า (เท่ากัน = คู่ที่ชิดกว่า)
+    let pick = numOfRole;
+    for (const { T, N } of alts) {
+      if (roleOfNum.get(N)) continue;
+      const alt = new Map(numOfRole).set(T.role, N);
+      if (implausible(alt, cands) < implausible(pick, cands)) pick = alt;
+    }
+    // AI สลับป้าย MAP กับชีพจรบ่อย (ป้ายเล็ก): "MAP" ที่ค่าไม่ใช่แบบ MAP แต่ "ชีพจร" เป็นแบบ MAP → สลับกัน
+    const [ps, pd, pm, pp] = ['sys', 'dia', 'map', 'pul'].map((r) => pick.get(r));
+    if (ps && pd && pm && pp && mapFit(pm, ps, pd) === 0 && mapFit(pp, ps, pd) > 0) pick = new Map(pick).set('map', pp).set('pul', pm);
+    // คะแนนของแบบนี้: ป้ายที่จับคู่ได้ (ชิดมาก = ได้มาก) · ป้ายที่ขัดกันเองตัดออก ไม่ทิ้งทั้งแบบ (AI อ่านป้ายผิด 1 อัน)
+    const kept = new Map(pick);
+    roleProblems(kept, true);
+    let score = -P_DROP * (pick.size - kept.size);
+    const counted = new Set();
+    for (const { T, N, c } of [...used, ...alts]) {
+      if (counted.has(T) || kept.get(T.role) !== N) continue;
+      counted.add(T);
+      score += 1 - W_COST * c;
+    }
+    if (!best || score > best.score) best = { score, numOfRole: kept };
   }
   const out = new Map();
   if (!best) return out;
-  roleProblems(best.numOfRole, true); // ป้ายที่ขัดกันเอง → ไม่ใช้ป้ายนั้น
   for (const [role, N] of best.numOfRole) out.set(N, role);
   return out;
 }
@@ -300,10 +344,17 @@ export function pickReading(numbers, tags = new Map()) {
       if (D === S || !within(D.value, RANGE.dia) || S.value - D.value < 10 || !can(D, 'dia')) continue;
       const both = tags.get(S) === 'sys' && tags.get(D) === 'dia';
       const ratio = Math.min(S.dh, D.dh) / Math.max(S.dh, D.dh);
-      // ตัวคั่นระหว่างตัวบนกับตัวล่าง: มีตัวเดียวและค่าแบบ MAP = เครื่องเรียง SYS MAP DIA → ไม่นับเป็นตัวคั่น
-      const between = cands.filter((C) => C !== S && C !== D && before(S, C) && before(C, D)
-        && C.dh >= 0.6 * Math.min(S.dh, D.dh));
-      let midMap = between.length === 1 && !tags.get(between[0]) ? mapFit(between[0], S, D) : 0;
+      // คนละบรรทัด: ตัวล่างควรอยู่แนวเดียวกับตัวบน (คอลัมน์ค่า) · เลขที่อยู่นอกแนว (เช่น ป้ายที่ AI อ่านเป็นตัวเลข) ไม่นับเป็นตัวคั่น
+      const hMin = Math.min(S.dh, D.dh);
+      const rows = Math.abs(D.cy - S.cy) >= 0.5 * hMin;
+      const colL = Math.min(S.l, D.l) - 0.3 * hMin;
+      const colR = Math.max(S.r, D.r) + 0.3 * hMin;
+      const offCol = rows && Math.min(S.r, D.r) - Math.max(S.l, D.l) < -0.5 * hMin;
+      // ตัวคั่นระหว่างตัวบนกับตัวล่าง: มีตัวเดียวและค่าแบบ MAP = เครื่องเรียง SYS MAP DIA (หรือตาราง SYS MAP / DIA PR) → ไม่นับเป็นตัวคั่น
+      const betweenAll = cands.filter((C) => C !== S && C !== D && before(S, C) && before(C, D) && C.dh >= 0.6 * hMin);
+      const between = rows ? betweenAll.filter((C) => C.r > colL && C.l < colR) : betweenAll;
+      const single = betweenAll.length === 1 ? betweenAll[0] : between.length === 1 ? between[0] : null;
+      let midMap = single && !tags.get(single) ? mapFit(single, S, D) : 0;
       if (!both && (!before(S, D) || ratio < 0.5 || Math.abs(D.cy - S.cy) > (midMap ? 7 : 4) * S.dh)) continue;
       // ชีพจร: มีป้าย = ตัวนั้น · ไม่มี = หลังตัวล่าง ตัวใหญ่สุด (ใบพิมพ์ตัวเท่ากัน → บรรทัดถัดไป) ค่าแบบ MAP ได้คะแนนน้อยลง
       let P = taggedPul && taggedPul !== S && taggedPul !== D ? taggedPul : null;
@@ -324,7 +375,8 @@ export function pickReading(numbers, tags = new Map()) {
       // แบบ SYS MAP DIA PR ต้องมีชีพจรต่อจากตัวล่าง (ไม่มี = เลขตรงกลางคือตัวล่างจริง ไม่ใช่ MAP)
       if (!P) midMap = 0;
       let score = (S.dh + D.dh) / (2 * hMax) + 0.5 * ratio + (between.length && !midMap ? 0 : 0.4)
-        + 0.15 * midMap + 0.3 * ((S.score + D.score) / 2) + tagScore(S, 'sys') + tagScore(D, 'dia');
+        + 0.15 * midMap + 0.3 * ((S.score + D.score) / 2) + tagScore(S, 'sys') + tagScore(D, 'dia')
+        - (offCol && !both ? 0.5 : 0);
       if (P) score += 0.25 * Math.min(1, P.dh / S.dh) + 0.1 + (within(P.value, [45, 110]) ? 0.05 : 0) + tagScore(P, 'pul');
       // MAP ในรูป: ตรงสูตร (ตัวบน + 2 × ตัวล่าง) / 3 = คู่นี้ถูกแน่ · ค่าอยู่ช่วง MAP = น่าจะถูก
       const map = (S.value + 2 * D.value) / 3;
@@ -357,8 +409,15 @@ export function parseReading(objects, { minScore = 0.3 } = {}) {
   const numbers = numbersAt(digits, theta).map(fixLeading);
   const tags = objects.filter((o) => ok(o) && tagRole(o)).map((o) => {
     const r = rotated(o, theta);
-    return { role: tagRole(o), cx: r.cx, cy: r.cy, h: r.rh, l: r.cx - r.rw / 2, r: r.cx + r.rw / 2, t: r.cy - r.rh / 2, b: r.cy + r.rh / 2 };
+    return { role: tagRole(o), score: o.score, cx: r.cx, cy: r.cy, h: r.rh, l: r.cx - r.rw / 2, r: r.cx + r.rw / 2, t: r.cy - r.rh / 2, b: r.cy + r.rh / 2 };
   });
-  const r = pickReading(numbers, tags.length ? assignTags(tags, numbers) : undefined);
+  const byTag = tags.length ? assignTags(tags, numbers) : undefined;
+  let r = pickReading(numbers, byTag);
+  // ป้าย MAP ที่ค่าไม่ใช่แบบ MAP ของค่าที่ได้ (ตัวล่าง + 0.2–0.6 ของส่วนต่าง) หรือทำให้หาค่าไม่ได้ = AI อ่านป้ายผิด → ไม่ใช้ป้าย MAP แล้วเลือกใหม่
+  const maps = byTag ? [...byTag].filter(([, role]) => role === 'map').map(([N]) => N) : [];
+  if (maps.length && (!r || maps.some((M) => mapFit(M, { value: r.sys }, { value: r.dia }) === 0))) {
+    const r2 = pickReading(numbers, new Map([...byTag].filter(([, role]) => role !== 'map')));
+    if (r2) r = r2;
+  }
   return r ? { ...r, numbers } : null;
 }
