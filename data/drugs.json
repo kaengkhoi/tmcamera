@@ -9,7 +9,7 @@
     "pill = รูปยาที่วาดในแอป: shape = round (เม็ดกลม) / oval (เม็ดรี) / capsule (แคปซูล) / liquid (ยาน้ำ) / powder (ยาผง) / cream (ครีม ยาทา) / patch (แผ่นแปะ) / other (อื่น ๆ), colors = สี 1–2 สี, line = มีขีดแบ่ง, size = small / big",
     "photo = รูปถ่ายจริงแทนรูปวาด (ไฟล์อยู่ใน data/img/)"
   ],
-  "allergyHints": ["เพนิซิลลิน", "ซัลฟา", "แอสไพริน", "ยากลุ่ม NSAIDs"],
+  "allergyHints": ["เพนิซิลลิน", "ซัลฟา", "แอสไพริน", "ยากลุ่ม NSAIDs", "คลอร์เฟนิรามีน", "ไดเมนไฮดริเนต"],
   "drugs": [
     {
       "id": "paracetamol",
@@ -309,7 +309,7 @@
     },
     {
       "id": "chlorpheniramine",
-      "label": "คลอร์เฟนิรามีน",
+      "label": "ยาเม็ดแก้แพ้ คลอร์เฟนิรามีน 2 มก",
       "name": "คลอร์เฟนิรามีน ชนิดเม็ดเคลือบน้ำตาลหรือแคปซูล",
       "en": "Chlorpheniramine maleate (sugar-coated tablet / capsule)",
       "group": "แพ้ คัน น้ำมูก",
@@ -526,7 +526,7 @@
     },
     {
       "id": "dimenhydrinate",
-      "label": "ไดเมนไฮดริเนต",
+      "label": "ยาแก้แพ้ ไดเมนไฮดริเนต",
       "name": "ยาแก้เมารถ เมาเรือ ไดเมนไฮดริเนต 50 มก.",
       "en": "Dimenhydrinate 50 mg",
       "group": "คลื่นไส้ เมารถ เมาเรือ",
@@ -581,7 +581,7 @@
     },
     {
       "id": "antacid",
-      "label": "ยาลดกรด",
+      "label": "ยาเม็ดลดกรด",
       "name": "ยาเม็ดลดกรด อะลูมินา–แมกนีเซีย",
       "en": "Aluminium hydroxide + Magnesium hydroxide (chewable tablet)",
       "group": "ท้องอืด ปวดท้อง กรดเกิน",
