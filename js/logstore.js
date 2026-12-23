@@ -10,7 +10,7 @@
 //    bp:    [{ id, at (ms), sys, dia, pul, note, photo, read: {sys, dia, pul} | null, created }] }
 // ============================================================
 
-export const KEY = 'pnavy.log';
+export const KEY = 'pnavy.log'; // ชื่อเดิมของแอป — ห้ามเปลี่ยน ไม่งั้นข้อมูลที่ผู้ใช้บันทึกไว้ในเครื่องจะหาย
 
 export const SLOTS = [
   { id: 'morning', name: 'เช้า' },

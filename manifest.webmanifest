@@ -1,6 +1,6 @@
 {
-  "name": "PNAVY",
-  "short_name": "PNAVY",
+  "name": "ProDrug",
+  "short_name": "ProDrug",
   "description": "สแกนยาเม็ดด้วย AI ข้อมูลยา ร้านยาใกล้ฉัน และบัตรประจำตัว",
   "lang": "th",
   "start_url": "./",

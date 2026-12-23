@@ -5,7 +5,7 @@
 import { h, icon, toast } from './ui.js';
 import { norm } from './drugs.js';
 
-const KEY = 'pnavy.profile';
+const KEY = 'pnavy.profile'; // ชื่อเดิมของแอป — ห้ามเปลี่ยน ไม่งั้นข้อมูลที่ผู้ใช้บันทึกไว้ในเครื่องจะหาย
 const FIELDS = ['name', 'birth', 'blood', 'weight', 'diseases', 'meds', 'contactName', 'contactPhone', 'note'];
 const $ = (sel) => document.querySelector(sel);
 

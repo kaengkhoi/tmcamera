@@ -1,5 +1,5 @@
 /* ============================================================
-   PNAVY — หน้าตาแอป (ตามแบบ: หัวลายกันสาด แดงเลือดหมู/ฟ้า + พื้นครีม + แถบเมนูล่างสีฟ้า)
+   ProDrug — หน้าตาแอป (ตามแบบ: หัวลายกันสาด แดงเลือดหมู/ฟ้า + พื้นครีม + แถบเมนูล่างสีฟ้า)
    เปลี่ยนสีทั้งแอปได้ที่ตัวแปรใน :root
    ============================================================ */
 :root {
@@ -79,7 +79,7 @@ code { font-size: .92em; background: #f6ecd8; padding: 0 4px; border-radius: 4px
   background: var(--brown); color: #fff;
   box-shadow: 0 3px 8px rgba(0, 0, 0, .3);
 }
-.appbar-logo svg { width: 82px; height: 19px; }
+.appbar-logo svg { width: 96px; height: 27px; }
 
 /* ---------------- เนื้อหา ---------------- */
 .content { padding: 16px 20px calc(var(--tab-h) + 30px + var(--safe-b)); }
@@ -384,7 +384,7 @@ button.chip { cursor: pointer; }
   padding: calc(12px + var(--safe-t)) 10px 12px 18px; background: var(--maroon);
 }
 .drawer-logo { display: grid; place-items: center; width: 132px; height: 36px; border-radius: 999px; background: var(--brown); color: #fff; }
-.drawer-logo svg { width: 80px; height: 19px; }
+.drawer-logo svg { width: 96px; height: 27px; }
 .drawer-head .icon-btn { background: rgba(255, 255, 255, .14); }
 .drawer-body { flex: 1; overflow-y: auto; display: grid; align-content: start; gap: 20px; padding: 18px 18px calc(20px + var(--safe-b)); }
 .drawer-sec h2 { margin: 0 0 8px; font-size: 16px; font-weight: 800; color: var(--title); }

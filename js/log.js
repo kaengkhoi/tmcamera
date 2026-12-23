@@ -892,7 +892,7 @@ function renderReport() {
     bpSection(from, to),
     medSection(from, to, t),
     h('footer', { class: 'report-foot' },
-      h('p', null, 'ผู้ใช้บันทึกเองในแอป PNAVY — ค่าความดันจากเครื่องวัดที่บ้าน (ตัวเลขที่ AI อ่านจากรูป ผู้ใช้ตรวจและแก้ก่อนบันทึก) · '
+      h('p', null, 'ผู้ใช้บันทึกเองในแอป ProDrug — ค่าความดันจากเครื่องวัดที่บ้าน (ตัวเลขที่ AI อ่านจากรูป ผู้ใช้ตรวจและแก้ก่อนบันทึก) · '
         + 'การกินยา: นับจากการกด "กินแล้ว" ในแอป'),
       h('p', null, `เกณฑ์ความดันที่บ้าน (ค่าเฉลี่ย): ตั้งแต่ ${store.HOME_HIGH.sys}/${store.HOME_HIGH.dia} mmHg = สูง · `
         + `${store.HOME_HIGH_NORMAL.sys}–${store.HOME_HIGH.sys - 1}/${store.HOME_HIGH_NORMAL.dia}–${store.HOME_HIGH.dia - 1} = ค่อนข้างสูง `

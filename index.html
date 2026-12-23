@@ -7,9 +7,9 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="PNAVY">
+  <meta name="apple-mobile-web-app-title" content="ProDrug">
   <meta name="description" content="สแกนยาเม็ดด้วย AI ข้อมูลยา ร้านยาใกล้ฉัน และบัตรประจำตัว">
-  <title>PNAVY</title>
+  <title>ProDrug</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -21,15 +21,16 @@
 <body>
   <!-- ไอคอนทั้งหมด (ใช้ซ้ำด้วย <use href="#…">) -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-    <!-- โลโก้ PNAVY (ตัวอักษรเหลี่ยม วาดเป็นเส้น) -->
-    <symbol id="logo" viewBox="0 0 172 40">
-      <clipPath id="logo-clip"><rect width="172" height="40"/></clipPath>
-      <g clip-path="url(#logo-clip)" fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="round">
-        <path d="M4 44V4H20Q24 4 24 8V17Q24 21 20 21H4"/>
-        <path d="M37 44V4L59 36V-4"/>
-        <path d="M68 46L78 4H84L94 46"/>
-        <path d="M102 -6L111 36H117L126 -6"/>
-        <path d="M138 -4V17Q138 21 142 21H162M162 -4V32Q162 36 158 36H134"/>
+    <!-- โลโก้ ProDrug (ตัวอักษรเหลี่ยม วาดเป็นเส้น) -->
+    <symbol id="logo" viewBox="0 -3 200 56">
+      <g fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="round">
+        <path d="M4 40V4H20Q24 4 24 8V17Q24 21 20 21H4"/>
+        <path d="M36 40V20Q36 16 40 16H50"/>
+        <path d="M64 16H72Q77 16 77 21V31Q77 36 72 36H64Q59 36 59 31V21Q59 16 64 16Z"/>
+        <path d="M91 4H102Q111 4 111 13V27Q111 36 102 36H91Z"/>
+        <path d="M124 40V20Q124 16 128 16H138"/>
+        <path d="M147 12V31Q147 36 152 36H165M165 12V40"/>
+        <path d="M196 36H183Q178 36 178 31V21Q178 16 183 16H196V45Q196 49 192 49H179"/>
       </g>
     </symbol>
 
@@ -107,7 +108,7 @@
     <!-- หัวแอป: ลายกันสาด + ปุ่มเมนู + โลโก้ -->
     <header class="appbar">
       <button class="appbar-menu" id="btn-menu" type="button" aria-label="เปิดเมนู" aria-controls="drawer" aria-expanded="false"><span></span><span></span><span></span></button>
-      <a class="appbar-logo" href="#/" data-tab aria-label="PNAVY หน้าหลัก"><svg><use href="#logo"/></svg></a>
+      <a class="appbar-logo" href="#/" data-tab aria-label="ProDrug หน้าหลัก"><svg><use href="#logo"/></svg></a>
     </header>
 
     <main class="content">
