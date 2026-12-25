@@ -12,13 +12,13 @@
     "ยาลดความดันโลหิต",
     "ยาลดความดันโลหิต กลุ่มแคลเซียม"
   ],
-  "version": "20261225-112026",
-  "trainedAt": "2026-12-25T11:43:36+07:00",
+  "version": "20261225-174417",
+  "trainedAt": "2026-12-25T18:06:35+07:00",
   "images": {
-    "train": 2410,
-    "check": 435,
+    "train": 2588,
+    "check": 464,
     "test": 240,
-    "far": 586
+    "far": 607
   },
   "agnosticNms": true,
   "stillViews": [
@@ -28,17 +28,21 @@
     "xy"
   ],
   "boxes": {
-    "พาราเซตามอล": 1255,
+    "พาราเซตามอล": 2509,
     "ยาเม็ดแก้แพ้ คลอร์เฟนิรามีน 2 มก": 850,
     "ยาแก้แพ้ ไดเมนไฮดริเนต": 643,
     "ยาเม็ดลดกรด": 521,
     "ยาลดความดันโลหิต": 642,
     "ยาลดความดันโลหิต กลุ่มแคลเซียม": 989
   },
+  "base": "continue",
+  "passes": 3,
+  "license": "AGPL-3.0 — เทรนด้วย Ultralytics YOLO (https://github.com/ultralytics/ultralytics)",
+  "mixedWith": "20261225-112026",
   "metrics": {
     "mAP50": 1.0,
-    "precision": 0.998,
-    "recall": 0.997,
+    "precision": 0.997,
+    "recall": 1.0,
     "perClassAP50": {
       "พาราเซตามอล": 1.0,
       "ยาเม็ดแก้แพ้ คลอร์เฟนิรามีน 2 มก": 1.0,
@@ -48,7 +52,9 @@
       "ยาลดความดันโลหิต กลุ่มแคลเซียม": 1.0
     }
   },
-  "base": "continue",
-  "passes": 3,
-  "license": "AGPL-3.0 — เทรนด้วย Ultralytics YOLO (https://github.com/ultralytics/ultralytics)"
+  "test": {
+    "photos": 240,
+    "still": 200,
+    "live": 203
+  }
 }
